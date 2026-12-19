@@ -89,7 +89,7 @@ Join one of our [forums](https://github.com/timoniq/telegrinder/blob/dev/communi
 # License
 
 Telegrinder is [MIT licensed](./LICENSE)\
-Copyright © 2022 [timoniq](https://github.com/timoniq)\
+Copyright © 2022-2026 Arseny\
 Copyright © 2024 [luwqz1](https://github.com/luwqz1)
 
 # Contributors
