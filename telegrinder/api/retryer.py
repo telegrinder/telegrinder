@@ -52,7 +52,7 @@ def retryer[T: API, **P, R](func: APIRequestMethod[T, P, R], /) -> APIRequestMet
 
             error = result.error
 
-            if self.retryer is not None and error in self.retryer.fail_handlers:
+            if self.retryer is not None and error.status_code in self.retryer.fail_handlers:
                 backoff = self.retryer.backoff.compute(failures)
 
                 for handler in self.retryer.fail_handlers[error.status_code]:
