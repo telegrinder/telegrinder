@@ -1,9 +1,13 @@
+from http import HTTPStatus
+
 import pytest
+from kungfu import Error, Ok
 from msgspex import decoder
 
 from telegrinder.api.api import API, Token
 from telegrinder.api.error import APIError
 from telegrinder.api.response import APIResponse
+from telegrinder.api.retryer import APIRetryer, retryer
 from telegrinder.types.objects import BotFullInfo
 
 from .test_utils import with_mocked_api
@@ -106,3 +110,29 @@ async def test_download_file(api: API):
     result = await api.download_file("cool_file")
     assert result
     assert result.unwrap() == b"somefile"
+
+
+@pytest.mark.asyncio()
+async def test_retryer_retries_on_matching_status_code():
+    class FakeAPI(API):
+        def __init__(self):
+            self.retryer = APIRetryer(
+                retries=2,
+                fail_handlers={HTTPStatus.TOO_MANY_REQUESTS: [lambda err, backoff: None]},
+            )
+            self._retryer_is_enabled = True
+            self._max_retries = 2
+            self.attempts = 0
+
+        @retryer
+        async def request(self):
+            self.attempts += 1
+            if self.attempts == 1:
+                return Error(APIError(429, "Too Many Requests", {"retry_after": 0}))
+            return Ok("done")
+
+    api = FakeAPI()
+    result = await api.request()
+
+    assert result.unwrap() == "done"
+    assert api.attempts == 2
